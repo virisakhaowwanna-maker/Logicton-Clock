@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <title>Logicton Clock</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f10">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Pro:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@200;300;400;500;700&family=IBM+Plex+Sans+Thai:wght@200;300;400;500;600;700&family=Major+Mono+Display&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <!-- build/styles.css is styles.css with all oklch()/color-mix() rewritten
+       to hex/rgba so old Android WebViews (Chrome <111) render colors -->
+  <link rel="stylesheet" href="build/styles.css">
+  <!-- mobile.css unboxes the source's tablet-mockup framing (fixed
+       1366:1024 aspect-ratio + bezel + rounded corners) so the app fills
+       the device screen edge-to-edge. Must load after build/styles.css. -->
+  <link rel="stylesheet" href="mobile.css">
+  <style>
+    html, body, #root {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    body {
+      background: #0d0f10;
+      padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+    }
+    /* Boot screen — visible until React mounts. Letter colored so it stays
+       readable even when the WebView is too old to render `oklch()` gradients
+       (Android System WebView < Chrome 111) and the green box collapses to
+       transparent. */
+    #boot {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #0d0f10; color: #d8d4c8;
+      font: 500 14px/1.4 -apple-system, BlinkMacSystemFont, "IBM Plex Sans Thai", system-ui, sans-serif;
+      transition: opacity .35s ease;
+    }
+    #boot.hide { opacity: 0; pointer-events: none; }
+    #boot .mark {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: #8DDC94;
+      display: flex; align-items: center; justify-content: center;
+      font: 700 36px/1 "Space Grotesk", system-ui, sans-serif;
+      color: #0d0f10;
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    }
+    #boot .col { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    #boot small { color: #6b6e70; letter-spacing: .14em; text-transform: uppercase; font-size: 11px; }
+    #boot .err {
+      max-width: 80%; margin-top: 10px;
+      font-family: ui-monospace, "IBM Plex Mono", monospace; font-size: 11px;
+      color: #e08a8a; text-align: center; word-break: break-word;
+    }
+
+    input, textarea, [contenteditable="true"] {
+      -webkit-user-select: text; user-select: text;
+    }
+  </style>
+</head>
+<body>
+  <div id="boot"><div class="col"><div class="mark">L</div><small>Logicton Clock</small><div class="err" id="boot-err"></div></div></div>
+  <div id="root"></div>
+
+  <script src="vendor/react.js"></script>
+  <script src="vendor/react-dom.js"></script>
+
+  <!-- Compiled by scripts/build-web.js (esbuild, target chrome69). Source
+       .jsx files live alongside index.html for easy editing — re-run
+       `npm run vendor` (or `npm run sync`) after edits. -->
+  <script src="build/tweaks-panel.js"></script>
+  <script src="build/icons.js"></script>
+  <script src="build/alarm-sounds.js"></script>
+  <script src="build/checkin-capture.js"></script>
+  <script src="build/app.js"></script>
+  <script src="build/alarms.js"></script>
+  <script src="build/preview.js"></script>
+  <script src="build/drive-api.js"></script>
+  <script src="build/drive.js"></script>
+  <script src="build/settings.js"></script>
+
+  <script>
+    // Mount React. Wrapped in try/catch so a syntax error surfaces on the
+    // boot screen instead of leaving a permanent dark screen — older
+    // WebViews can be silent about JS errors without remote debugging.
+    (function mount() {
+      var bootEl = document.getElementById("boot");
+      var errEl = document.getElementById("boot-err");
+      try {
+        if (typeof App !== "function") {
+          throw new Error("App component not loaded — check that build/*.js scripts loaded successfully");
+        }
+        ReactDOM.createRoot(document.getElementById("root"))
+          .render(React.createElement(App));
+        var root = document.getElementById("root");
+        var check = function () {
+          if (root.firstChild) {
+            bootEl.classList.add("hide");
+            setTimeout(function () { bootEl.remove(); }, 400);
+          } else {
+            requestAnimationFrame(check);
+          }
+        };
+        requestAnimationFrame(check);
+      } catch (e) {
+        errEl.textContent = String(e && e.message || e);
+        console.error("Mount failed:", e);
+      }
+    })();
+
+    window.addEventListener("error", function (ev) {
+      var errEl = document.getElementById("boot-err");
+      if (errEl && !errEl.textContent) {
+        errEl.textContent = (ev.filename ? ev.filename.split("/").pop() + ":" + ev.lineno + " " : "") + (ev.message || "Unknown error");
+      }
+    });
+  </script>
+</body>
+</html>

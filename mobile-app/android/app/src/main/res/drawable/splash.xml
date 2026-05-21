@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Plain dark background — the in-app boot splash (index.html #boot) shows
+     the Logicton L mark once the WebView loads. Keeping this native splash
+     uniform avoids a visible jump when the WebView paints. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background"/>
+</layer-list>

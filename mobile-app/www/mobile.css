@@ -1,0 +1,288 @@
+/* Mobile-only overrides — loaded AFTER build/styles.css.
+   The source styles.css was authored for an in-browser mockup that frames
+   the app as a fake tablet (fixed 1366:1024 aspect-ratio + bezel ring +
+   28px rounded corners). On a real device we want the app to fill the
+   screen edge-to-edge. */
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+}
+
+body {
+  /* The mockup centered the .tablet-shell inside the viewport with flex.
+     Drop that — we want full-bleed. Safe-area inset is still respected
+     via env() on .app below, so notches/cutouts won't clip the UI. */
+  display: block !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+}
+
+.tablet-shell {
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: auto !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  /* In kiosk mode the source CSS adds a black background; keep that, but
+     drop the bezel rings entirely. */
+}
+
+.tablet-shell .app {
+  width: 100%;
+  height: 100%;
+}
+
+/* Respect notches / camera cutouts on phones that report insets. Tablets
+   usually report zero, so this is a no-op there. */
+.screen {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.topbar {
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+
+/* In kiosk fullscreen mode, push the clock past the status bar */
+.kiosk-stage {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ───── Fullscreen kiosk: bigger clock that actually fills the screen ─────
+   The source CSS was tuned for the desktop 1366×1024 mockup viewport which
+   the device shows full-bleed; the mockup's 28vw etc. translates to ~358px
+   on a 1280×800 tablet, leaving the screen feeling half-empty. Bump the
+   sizes here (only on the real kiosk, not the settings preview tile).
+
+   --clock-scale is injected by KioskClock's inline style (default 1 from
+   the fallback).  CSS custom properties + calc() are supported from Chrome
+   49, so they work fine on the Alps V62's Chrome 69 WebView. */
+.kiosk-stage:not(.preview).kt-mono-thin .kiosk-time { font-size: calc(36vw * var(--clock-scale, 1)); }
+.kiosk-stage:not(.preview).kt-mono-bold .kiosk-time { font-size: calc(32vw * var(--clock-scale, 1)); }
+.kiosk-stage:not(.preview).kt-sans-bold .kiosk-time { font-size: calc(33vw * var(--clock-scale, 1)); }
+.kiosk-stage:not(.preview).kt-bebas      .kiosk-time { font-size: calc(44vw * var(--clock-scale, 1)); }
+.kiosk-stage:not(.preview).kt-serif      .kiosk-time { font-size: calc(38vw * var(--clock-scale, 1)); }
+.kiosk-stage:not(.preview).kt-major      .kiosk-time { font-size: calc(24vw * var(--clock-scale, 1)); }
+.kiosk-stage:not(.preview).kt-dseg7      .kiosk-time { font-size: calc(30vw * var(--clock-scale, 1)); }
+
+/* Scale the date and meta to match the bigger clock.
+   --date-scale is injected by the "Date size" picker (default 1 = md). */
+.kiosk-stage:not(.preview) .kiosk-date        { font-size: calc(3vw   * var(--clock-scale, 1) * var(--date-scale, 1)); }
+.kiosk-stage:not(.preview) .kiosk-date-single { font-size: calc(3.4vw * var(--clock-scale, 1) * var(--date-scale, 1)); }
+.kiosk-stage:not(.preview) .kiosk-date-en     { font-size: calc(1.7vw * var(--clock-scale, 1) * var(--date-scale, 1)); letter-spacing: 0.18em; }
+.kiosk-stage:not(.preview) .kiosk-meta        { font-size: calc(1.8vw * var(--clock-scale, 1)); gap: 24px; margin-top: 24px; }
+.kiosk-stage:not(.preview).km-stack .kiosk-meta strong { font-size: calc(3.4vw * var(--clock-scale, 1)); }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Portrait phone — e.g. Galaxy A10 (CSS viewport ≈ 411 × 869 px)
+   Rail flips to a bottom tab bar; grids collapse to single column.
+   ═══════════════════════════════════════════════════════════════════════ */
+@media screen and (max-width: 500px) {
+
+  /* ── Kiosk fullscreen: reduce side padding so content fits 411 px ── */
+  .kiosk-stage { padding: 16px 20px !important; }
+
+  /* ── Bottom tab bar ── */
+  .rail {
+    position: fixed !important;
+    bottom: 0; left: 0; right: 0;
+    width: 100% !important;
+    height: auto !important;
+    flex-direction: row !important;
+    padding: 0 0 env(safe-area-inset-bottom) !important;
+    border-right: none !important;
+    border-top: 1px solid var(--border-soft) !important;
+    z-index: 200;
+    background: var(--bg-elev);
+  }
+  .rail-logo,
+  .rail-foot { display: none !important; }
+  .rail-items {
+    display: flex !important;
+    flex-direction: row !important;
+    width: 100%;
+    gap: 0 !important;
+    padding: 0 !important;
+  }
+  .rail-item {
+    flex: 1;
+    flex-direction: column !important;
+    gap: 2px !important;
+    padding: 10px 4px 8px !important;
+    font-size: 10px !important;
+    border-radius: 0 !important;
+    min-width: 0;
+  }
+  .rail-item-icon { margin: 0 auto !important; }
+
+  /* Content above bottom bar */
+  .screen {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Kiosk fullscreen — hide rail, no bottom padding */
+  .tablet-shell.kiosk .rail { display: none !important; }
+  .tablet-shell.kiosk .screen { padding-bottom: 0 !important; }
+
+  /* ── TopBar ── */
+  .topbar {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    font-size: 13px !important;
+    gap: 6px !important;
+  }
+  .topbar h1 { font-size: 16px !important; }
+  .topbar-meta { gap: 8px !important; font-size: 12px !important; }
+  .topbar-meta .sub { display: none; }
+
+  /* ── Screen padding + scrolling (screen-body is overflow:hidden by default) ── */
+  .screen { padding: 12px 12px calc(64px + env(safe-area-inset-bottom)) !important; }
+  .screen-body { overflow-y: auto !important; overflow-x: hidden !important; }
+
+  /* ── Home clock — date smaller, meta wrap ── */
+  .home-fullscreen-btn { top: 10px !important; right: 10px !important; }
+  .home-clock { gap: 12px !important; }
+  .home-date { font-size: 14px !important; gap: 6px 10px !important; }
+  .home-meta { flex-wrap: wrap !important; gap: 10px !important; font-size: 13px !important; }
+
+  /* ── Home status — 2 cards side-by-side, check-in button spans full width ── */
+  .home-status { grid-template-columns: 1fr 1fr !important; }
+  .checkin-btn { grid-column: 1 / -1 !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 8px !important; padding: 16px 24px !important; }
+  .checkin-btn small { font-size: 12px !important; }
+
+  /* ── List — alarm rows ── */
+  .list-item > div[style*="38px"],
+  .list-item > div:first-child {
+    font-size: 28px !important;
+    min-width: 90px !important;
+  }
+  .list-item { padding: 14px 12px !important; gap: 10px !important; }
+
+  /* ── Picker grid — 2 columns max ── */
+  .picker-options { grid-template-columns: repeat(2, 1fr) !important; }
+
+  /* ── Settings rows ── */
+  .picker-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+  .picker-label { max-width: 100% !important; }
+
+  /* ── Drive grid — single column, natural height, connect card first ── */
+  .drive-grid {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    gap: 16px !important;
+  }
+  /* Show the connect card (step 3) above the setup guide on portrait */
+  .drive-card--connect { order: -1; }
+  /* Cards: natural height, no overflow clip */
+  .drive-card { overflow: visible !important; }
+
+  /* ── Modal — bottom sheet style ── */
+  .modal-backdrop { align-items: flex-end !important; }
+  .modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92vh !important;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
+  }
+
+  /* ── Kiosk clock — portrait-tuned sizes ──
+     Portrait phone (411 × 869 px CSS): vw units produce tiny clocks because
+     the screen is much taller than wide. Switch to vh so the clock fills the
+     tall dimension. Values chosen so the time fits the 411 px width at the
+     default clock-scale of 1.1× (use the scale slider to fine-tune). */
+  .kiosk-stage:not(.preview).kt-sans-bold .kiosk-time { font-size: calc(18vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-mono-thin .kiosk-time { font-size: calc(17vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-mono-bold .kiosk-time { font-size: calc(16vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-bebas      .kiosk-time { font-size: calc(22vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-serif      .kiosk-time { font-size: calc(17vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-major      .kiosk-time { font-size: calc(13vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-dseg7      .kiosk-time { font-size: calc(14vh * var(--clock-scale, 1)); }
+
+  /* Date: vh-based so it's proportional to the tall screen and can't
+     overflow the 411 px width. --date-scale is kept but with a smaller
+     vh base to keep text within bounds even at XL. */
+  .kiosk-stage:not(.preview) .kiosk-date        { font-size: calc(2.6vh * var(--clock-scale, 1) * var(--date-scale, 1)); }
+  .kiosk-stage:not(.preview) .kiosk-date-single { font-size: calc(2.8vh * var(--clock-scale, 1) * var(--date-scale, 1)); }
+  .kiosk-stage:not(.preview) .kiosk-date-en     { font-size: calc(1.8vh * var(--clock-scale, 1) * var(--date-scale, 1)); letter-spacing: 0.1em; }
+  .kiosk-stage:not(.preview) .kiosk-meta        { font-size: calc(1.8vh * var(--clock-scale, 1)); gap: 12px; margin-top: 14px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   Landscape phone — Galaxy A10 rotated (CSS viewport ≈ 869 × 411 px)
+   Screen height is only 411 px so vertical space is the bottleneck.
+   Rail stays as left sidebar (correct for wider viewport).
+   Kiosk clock switches from vw → vh so the time fills the short axis
+   without overflowing the wide one.
+   ═══════════════════════════════════════════════════════════════════════ */
+@media screen and (max-height: 500px) and (orientation: landscape) {
+
+  /* ── TopBar — shorter to save vertical space ── */
+  .topbar {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+    min-height: 44px !important;
+  }
+
+  /* ── Screen — tighter vertical padding ── */
+  .screen { padding-top: 8px !important; padding-bottom: 8px !important; }
+
+  /* ── Home — compact date, hide weather chips, fix status grid ── */
+  .home-date { font-size: 13px !important; gap: 4px 8px !important; }
+  .home-meta { display: none !important; }
+  .home-clock { gap: 8px !important; padding: 4px 8px !important; }
+  .home-status { grid-template-columns: 1fr 1fr !important; }
+  .checkin-btn {
+    grid-column: 1 / -1 !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 12px 24px !important;
+  }
+  .checkin-btn small { font-size: 12px !important; }
+  .status-card { min-height: 72px !important; padding: 10px 14px !important; }
+
+  /* ── Kiosk fullscreen — compact padding, kiosk rail hidden ── */
+  .kiosk-stage { padding: 10px 32px !important; }
+  .tablet-shell.kiosk .rail { display: none !important; }
+
+  /* ── Kiosk clock — vh units fit the 411 px tall screen ──
+     vw on 869 px would produce giant clocks that exceed screen height.
+     Values chosen so font × 0.86 line-height ≤ ~45% of 411 px (~178 px),
+     leaving room for date and meta below. */
+  .kiosk-stage:not(.preview).kt-sans-bold .kiosk-time { font-size: calc(38vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-mono-thin .kiosk-time { font-size: calc(34vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-mono-bold .kiosk-time { font-size: calc(32vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-bebas      .kiosk-time { font-size: calc(48vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-serif      .kiosk-time { font-size: calc(37vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-major      .kiosk-time { font-size: calc(24vh * var(--clock-scale, 1)); }
+  .kiosk-stage:not(.preview).kt-dseg7      .kiosk-time { font-size: calc(30vh * var(--clock-scale, 1)); }
+
+  /* ── Kiosk date / meta — compact for short screen ── */
+  .kiosk-stage:not(.preview) .kiosk-date        { font-size: calc(3.5vh * var(--clock-scale, 1) * var(--date-scale, 1)); }
+  .kiosk-stage:not(.preview) .kiosk-date-single { font-size: calc(3.5vh * var(--clock-scale, 1) * var(--date-scale, 1)); }
+  .kiosk-stage:not(.preview) .kiosk-date-en     { font-size: calc(2.2vh * var(--clock-scale, 1) * var(--date-scale, 1)); letter-spacing: 0.12em; }
+  .kiosk-stage:not(.preview) .kiosk-meta        { font-size: calc(2.2vh * var(--clock-scale, 1)); gap: 16px; margin-top: 8px; }
+  .kiosk-stage:not(.preview) .kiosk-stage { gap: 8px !important; }
+}
+
+/* Cream-background swatch label was unreadable because the source CSS
+   targeted [style*="oklch(..."] in inline styles, which our build rewrites
+   to hex. Mark light swatches by their post-conversion hex so the label
+   gets a dark color instead of white-on-cream. */
+.bg-swatch[style*="#F9F0E2" i] .bg-swatch-label,
+.bg-swatch[style*="#FFF" i] .bg-swatch-label {
+  color: #1b1b1b !important;
+  text-shadow: none !important;
+}
